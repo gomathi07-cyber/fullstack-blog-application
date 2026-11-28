@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Alert, Button, FileInput, Select, TextInput } from "flowbite-react";
 
@@ -18,8 +17,11 @@ import { CircularProgressbar } from "react-circular-progressbar";
 import "react-circular-progressbar/dist/styles.css";
 
 import { useNavigate, useParams } from "react-router-dom";
+import { useSelector } from "react-redux";
 
-export default function CreatePost() {
+export default function UpdatePost() {
+  const { currentUser } = useSelector((state) => state.user);
+
   const [file, setFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
 
@@ -30,10 +32,12 @@ export default function CreatePost() {
     title: "",
     category: "uncategorized",
     content: "",
+    image: "",
   });
 
   const [publishError, setPublishError] = useState(null);
   const [publishing, setPublishing] = useState(false);
+  const [postLoading, setPostLoading] = useState(true);
 
   const { postId } = useParams();
   const navigate = useNavigate();
@@ -51,6 +55,9 @@ export default function CreatePost() {
   useEffect(() => {
     const fetchPost = async () => {
       try {
+        setPostLoading(true);
+        setPublishError(null);
+
         const res = await fetch(`/api/post/getposts?postId=${postId}`);
         const data = await res.json();
 
@@ -60,7 +67,6 @@ export default function CreatePost() {
         }
 
         if (data.posts && data.posts.length > 0) {
-          setPublishError(null);
           setFormData(data.posts[0]);
         } else {
           setPublishError("Post not found.");
@@ -68,11 +74,16 @@ export default function CreatePost() {
       } catch (error) {
         console.error("Fetch post error:", error);
         setPublishError("Something went wrong while fetching the post.");
+      } finally {
+        setPostLoading(false);
       }
     };
 
     if (postId) {
       fetchPost();
+    } else {
+      setPostLoading(false);
+      setPublishError("Post ID is missing.");
     }
   }, [postId]);
 
@@ -83,7 +94,9 @@ export default function CreatePost() {
     if (!selectedFile) return;
 
     setImageUploadError(null);
+    setPublishError(null);
 
+    // Validate image type
     if (!selectedFile.type.startsWith("image/")) {
       setImageUploadError("Please select a valid image file.");
       setFile(null);
@@ -91,6 +104,7 @@ export default function CreatePost() {
       return;
     }
 
+    // Validate image size (5 MB)
     if (selectedFile.size > 5 * 1024 * 1024) {
       setImageUploadError("Image size must be less than 5 MB.");
       setFile(null);
@@ -131,7 +145,7 @@ export default function CreatePost() {
         "state_changed",
         (snapshot) => {
           const progress = Math.round(
-            (snapshot.bytesTransferred / snapshot.totalBytes) * 100
+            (snapshot.bytesTransferred / snapshot.totalBytes) * 100,
           );
 
           setImageUploadProgress(progress);
@@ -146,7 +160,7 @@ export default function CreatePost() {
                 ? "Firebase Storage quota exceeded."
                 : error.code === "storage/bucket-not-found"
                   ? "Firebase Storage bucket was not found. Check your configuration."
-                  : "Image upload failed. Please try again."
+                  : "Image upload failed. Please try again.",
           );
 
           setImageUploadProgress(null);
@@ -168,7 +182,7 @@ export default function CreatePost() {
             setImageUploadError("Unable to get the uploaded image URL.");
             setImageUploadProgress(null);
           }
-        }
+        },
       );
     } catch (error) {
       console.error("Image upload error:", error);
@@ -195,9 +209,19 @@ export default function CreatePost() {
     }));
   };
 
-  // Publish post
+  // Update existing post
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (!currentUser?._id) {
+      setPublishError("Please sign in before updating this post.");
+      return;
+    }
+
+    if (!formData._id) {
+      setPublishError("Post information is missing. Please reload the page.");
+      return;
+    }
 
     if (imageUploadProgress !== null) {
       setPublishError("Please wait until the image upload finishes.");
@@ -205,7 +229,7 @@ export default function CreatePost() {
     }
 
     if (file && !formData.image) {
-      setPublishError("Please upload the selected image before publishing.");
+      setPublishError("Please upload the selected image before updating.");
       return;
     }
 
@@ -213,40 +237,53 @@ export default function CreatePost() {
       setPublishing(true);
       setPublishError(null);
 
-      const res = await fetch("/api/post/create", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+      const res = await fetch(
+        `/api/post/updatepost/${formData._id}/${currentUser._id}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(formData),
         },
-        body: JSON.stringify(formData),
-      });
+      );
 
       const data = await res.json();
 
       if (!res.ok) {
-        setPublishError(data.message || "Failed to publish post.");
+        setPublishError(data.message || "Failed to update post.");
         return;
       }
 
       navigate(`/post/${data.slug}`);
     } catch (error) {
-      console.error("Publish error:", error);
-      setPublishError("Something went wrong while publishing.");
+      console.error("Update post error:", error);
+      setPublishError("Something went wrong while updating the post.");
     } finally {
       setPublishing(false);
     }
   };
 
+  // Loading state
+  if (postLoading) {
+    return (
+      <div className="min-h-screen flex justify-center items-center">
+        <p className="text-gray-500">Loading post...</p>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950 px-4 py-8">
       <div className="max-w-3xl mx-auto">
+        {/* Page heading */}
         <div className="text-center mb-8">
           <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 dark:text-white">
             Update post
           </h1>
 
           <p className="text-gray-500 dark:text-gray-400 mt-2">
-            Share your thoughts with the world.
+            Edit and update your blog post.
           </p>
         </div>
 
@@ -342,7 +379,7 @@ export default function CreatePost() {
             <Alert color="failure">{imageUploadError}</Alert>
           )}
 
-          {/* Corrected image preview */}
+          {/* Image preview */}
           {(previewUrl || formData.image) && (
             <div className="space-y-2">
               <p className="text-sm font-semibold text-gray-700 dark:text-gray-200">
@@ -384,19 +421,17 @@ export default function CreatePost() {
             />
           </div>
 
-          {/* Publish button */}
+          {/* Update button */}
           <Button
             type="submit"
             disabled={publishing || imageUploadProgress !== null}
             className="w-full !bg-gradient-to-r !from-purple-500 !to-pink-500 !text-white hover:!from-pink-500 hover:!to-purple-600 transition-all duration-300"
           >
-            {publishing ? "Publishing..." : "Publish"}
+            {publishing ? "Updating..." : "Update Post"}
           </Button>
 
           {/* Publish error */}
-          {publishError && (
-            <Alert color="failure">{publishError}</Alert>
-          )}
+          {publishError && <Alert color="failure">{publishError}</Alert>}
         </form>
       </div>
     </div>
