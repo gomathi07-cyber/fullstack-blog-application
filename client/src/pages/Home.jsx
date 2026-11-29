@@ -39,7 +39,7 @@ export default function Home() {
         <div className="relative mx-auto flex max-w-6xl flex-col items-center gap-6 px-5 py-24 text-center sm:py-32">
 
           <span className="rounded-full border border-teal-500/30 bg-teal-500/10 px-4 py-2 text-xs font-semibold tracking-wider text-teal-400 sm:text-sm">
-            WELCOME TO MY BLOG
+            WELCOME TO BLOGSPACE
           </span>
 
           <h1 className="max-w-4xl text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-7xl">

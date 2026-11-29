@@ -1,4 +1,5 @@
-import { useState } from "react";
+
+import { useEffect, useState } from "react";
 import {
   Avatar,
   Button,
@@ -15,11 +16,13 @@ import {
 
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AiOutlineSearch } from "react-icons/ai";
-import { FaMoon } from "react-icons/fa";
-import { useSelector , useDispatch } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import { signoutSuccess } from "../redux/user/userSlice";
+
 export default function Header() {
-  const path = useLocation().pathname;
+  const location = useLocation();
+  const path = location.pathname;
+
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
@@ -27,23 +30,37 @@ export default function Header() {
 
   const [searchTerm, setSearchTerm] = useState("");
 
+  // Get search term from URL
+  useEffect(() => {
+    const urlParams = new URLSearchParams(location.search);
+    const searchTermFromUrl = urlParams.get("searchTerm");
+
+    setSearchTerm(searchTermFromUrl || "");
+  }, [location.search]);
+
   // Handle search submission
   const handleSubmit = (e) => {
     e.preventDefault();
 
     const trimmedSearch = searchTerm.trim();
 
-    if (trimmedSearch) {
-      navigate(`/search?searchTerm=${encodeURIComponent(trimmedSearch)}`);
-    }
+    const urlParams = new URLSearchParams(location.search);
+
+    urlParams.set("searchTerm", trimmedSearch);
+    urlParams.delete("startIndex");
+
+    navigate(`/search?${urlParams.toString()}`);
   };
 
+  // Handle sign out
   const handleSignout = async () => {
     try {
       const res = await fetch("/api/user/signout", {
         method: "POST",
       });
+
       const data = await res.json();
+
       if (!res.ok) {
         console.log(data.message);
       } else {
@@ -56,6 +73,7 @@ export default function Header() {
 
   return (
     <Navbar className="border-b-2">
+
       {/* Logo */}
       <Link
         to="/"
@@ -66,7 +84,6 @@ export default function Header() {
         </span>
       </Link>
 
-      {/* Search */}
       {/* Search */}
       <form
         onSubmit={handleSubmit}
@@ -84,6 +101,7 @@ export default function Header() {
 
       {/* Right Section */}
       <div className="flex shrink-0 items-center gap-2 md:order-2">
+
         {/* User Authentication */}
         {currentUser ? (
           <Dropdown
@@ -98,14 +116,18 @@ export default function Header() {
             }
           >
             <DropdownHeader>
-              <span className="block text-sm">@{currentUser.username}</span>
+              <span className="block text-sm">
+                @{currentUser.username}
+              </span>
 
               <span className="block text-sm font-medium truncate">
                 {currentUser.email}
               </span>
             </DropdownHeader>
 
-            <DropdownItem onClick={() => navigate("/dashboard?tab=profile")}>
+            <DropdownItem
+              onClick={() => navigate("/dashboard?tab=profile")}
+            >
               Profile
             </DropdownItem>
 
@@ -117,7 +139,7 @@ export default function Header() {
           </Dropdown>
         ) : (
           <Link to="/signin">
-            <Button  className="bg-gradient-to-r from-purple-500 to-blue-500 !text-white hover:from-purple-600 hover:to-blue-600">
+            <Button className="bg-gradient-to-r from-purple-500 to-blue-500 !text-white hover:from-purple-600 hover:to-blue-600">
               Sign In
             </Button>
           </Link>
@@ -126,7 +148,6 @@ export default function Header() {
         <NavbarToggle />
       </div>
 
-      {/* Navigation Links */}
       {/* Navigation Links */}
       <NavbarCollapse>
         <NavbarLink active={path === "/"} as="div">
@@ -137,10 +158,11 @@ export default function Header() {
           <Link to="/about">About</Link>
         </NavbarLink>
 
-        <NavbarLink active={path === "/dashboard?tab=profile"} as="div">
+        <NavbarLink active={path === "/dashboard"} as="div">
           <Link to="/dashboard?tab=profile">Dashboard</Link>
         </NavbarLink>
       </NavbarCollapse>
+
     </Navbar>
   );
 }
