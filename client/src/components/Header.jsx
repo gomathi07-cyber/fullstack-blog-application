@@ -137,8 +137,8 @@ export default function Header() {
           <Link to="/about">About</Link>
         </NavbarLink>
 
-        <NavbarLink active={path === "/projects"} as="div">
-          <Link to="/projects">Projects</Link>
+        <NavbarLink active={path === "/dashboard?tab=profile"} as="div">
+          <Link to="/dashboard?tab=profile">Dashboard</Link>
         </NavbarLink>
       </NavbarCollapse>
     </Navbar>
