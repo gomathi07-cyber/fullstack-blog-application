@@ -38,3 +38,117 @@
 .ql-snow button:hover .ql-stroke {
   stroke: #06b6d4 !important;
 }
+
+
+
+/* Main post content */
+.post-content {
+  overflow-wrap: anywhere;
+  word-break: normal;
+  color: #374151;
+}
+
+/* Paragraphs */
+.post-content p {
+  margin: 0 0 1.5rem;
+}
+
+/* Headings */
+.post-content h1,
+.post-content h2,
+.post-content h3 {
+  color: #111827;
+}
+
+.dark .post-content h1,
+.dark .post-content h2,
+.dark .post-content h3 {
+  color: #ffffff;
+}
+
+/* Lists */
+.post-content ul,
+.post-content ol {
+  margin: 1.25rem 0 1.5rem;
+  padding-left: 2rem;
+}
+
+.post-content ul {
+  list-style-type: disc;
+}
+
+.post-content ol {
+  list-style-type: decimal;
+}
+
+.post-content li {
+  padding-left: 0.4rem;
+  margin-bottom: 0.5rem;
+}
+
+/* Links */
+.post-content a {
+  color: #7c3aed;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dark .post-content a {
+  color: #a78bfa;
+}
+
+/* Blockquote */
+.post-content blockquote {
+  border-left: 4px solid #8b5cf6;
+  padding: 0.75rem 1.25rem;
+  margin: 2rem 0;
+  background: #f3f4f6;
+  border-radius: 0 0.5rem 0.5rem 0;
+  color: #4b5563;
+}
+
+.dark .post-content blockquote {
+  background: #000000;
+  color: #ffffff;
+}
+
+/* Images */
+.post-content img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+  margin: 2rem auto;
+}
+
+/* Code blocks */
+.post-content pre {
+  overflow-x: auto;
+  padding: 1rem;
+  margin: 1.5rem 0;
+  border-radius: 0.75rem;
+  background: black;
+  color: white;
+}
+
+/* Dark mode code block */
+.dark .post-content pre {
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+
+/* Code inside code blocks */
+.post-content pre code {
+  color: inherit !important;
+  background: transparent !important;
+}
+
+/* Inline code */
+.post-content code {
+  overflow-wrap: anywhere;
+}
+
+.dark .post-content code {
+  color: #c4b5fd;
+}
+
