@@ -1,29 +1,10 @@
-
-import { useEffect, useState } from 'react';
-import {
-  Alert,
-  Button,
-  FileInput,
-  Select,
-  TextInput,
-} from 'flowbite-react';
-
-import ReactQuill from 'react-quill-new';
-import 'react-quill-new/dist/quill.snow.css';
-
-import {
-  getDownloadURL,
-  getStorage,
-  ref,
-  uploadBytesResumable,
-} from 'firebase/storage';
-
-import { app } from '../firebase';
-
-import { CircularProgressbar } from 'react-circular-progressbar';
-import 'react-circular-progressbar/dist/styles.css';
-
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from "react";
+import { Alert, Button, FileInput, Select, TextInput } from "flowbite-react";
+import ReactQuill from "react-quill-new";
+import "react-quill-new/dist/quill.snow.css";
+import { CircularProgressbar } from "react-circular-progressbar";
+import "react-circular-progressbar/dist/styles.css";
+import { useNavigate } from "react-router-dom";
 
 export default function CreatePost() {
   const [file, setFile] = useState(null);
@@ -33,9 +14,9 @@ export default function CreatePost() {
   const [imageUploadError, setImageUploadError] = useState(null);
 
   const [formData, setFormData] = useState({
-    title: '',
-    category: 'uncategorized',
-    content: '',
+    title: "",
+    category: "uncategorized",
+    content: "",
   });
 
   const [publishError, setPublishError] = useState(null);
@@ -61,8 +42,8 @@ export default function CreatePost() {
     setImageUploadError(null);
 
     // Validate image type
-    if (!selectedFile.type.startsWith('image/')) {
-      setImageUploadError('Please select a valid image file.');
+    if (!selectedFile.type.startsWith("image/")) {
+      setImageUploadError("Please select a valid image file.");
       setFile(null);
       setPreviewUrl(null);
       return;
@@ -70,7 +51,7 @@ export default function CreatePost() {
 
     // Validate image size (5 MB)
     if (selectedFile.size > 5 * 1024 * 1024) {
-      setImageUploadError('Image size must be less than 5 MB.');
+      setImageUploadError("Image size must be less than 5 MB.");
       setFile(null);
       setPreviewUrl(null);
       return;
@@ -81,16 +62,16 @@ export default function CreatePost() {
     // Clear previously uploaded image when selecting another
     setFormData((prev) => ({
       ...prev,
-      image: '',
+      image: "",
     }));
 
     setPreviewUrl(URL.createObjectURL(selectedFile));
   };
 
-  // Upload image to Firebase Storage
+  // Upload image to Cloudinary through  backend
   const handleUploadImage = async () => {
     if (!file) {
-      setImageUploadError('Please select an image first.');
+      setImageUploadError("Please select an image first.");
       return;
     }
 
@@ -98,62 +79,58 @@ export default function CreatePost() {
       setImageUploadError(null);
       setImageUploadProgress(0);
 
-      const storage = getStorage(app);
+      const uploadData = new FormData();
+      uploadData.append("image", file);
 
-      const fileName = `${Date.now()}-${file.name.replace(/\s+/g, '-')}`;
+      const xhr = new XMLHttpRequest();
 
-      const storageRef = ref(storage, `posts/${fileName}`);
+      const result = await new Promise((resolve, reject) => {
+        xhr.open("POST", "/api/post/upload-image");
+        xhr.withCredentials = true;
 
-      const uploadTask = uploadBytesResumable(storageRef, file);
-
-      uploadTask.on(
-        'state_changed',
-        (snapshot) => {
-          const progress = Math.round(
-            (snapshot.bytesTransferred / snapshot.totalBytes) * 100
-          );
-
-          setImageUploadProgress(progress);
-        },
-        (error) => {
-          console.error('Firebase upload error:', error);
-
-          setImageUploadError(
-            error.code === 'storage/unauthorized'
-              ? 'Permission denied. Check your Firebase Storage rules.'
-              : error.code === 'storage/quota-exceeded'
-                ? 'Firebase Storage quota exceeded.'
-                : error.code === 'storage/bucket-not-found'
-                  ? 'Firebase Storage bucket was not found. Check your configuration.'
-                  : 'Image upload failed. Please try again.'
-          );
-
-          setImageUploadProgress(null);
-        },
-        async () => {
-          try {
-            const downloadURL = await getDownloadURL(
-              uploadTask.snapshot.ref
-            );
-
-            setFormData((prev) => ({
-              ...prev,
-              image: downloadURL,
-            }));
-
-            setImageUploadProgress(null);
-            setImageUploadError(null);
-          } catch (error) {
-            console.error('Download URL error:', error);
-
-            setImageUploadError('Unable to get the uploaded image URL.');
-            setImageUploadProgress(null);
+        // Track upload progress
+        xhr.upload.onprogress = (event) => {
+          if (event.lengthComputable) {
+            const progress = Math.round((event.loaded / event.total) * 100);
+            setImageUploadProgress(progress);
           }
-        }
-      );
+        };
+
+        xhr.onload = () => {
+          let data;
+
+          try {
+            data = JSON.parse(xhr.responseText);
+          } catch {
+            reject(new Error("Invalid server response."));
+            return;
+          }
+
+          if (xhr.status >= 200 && xhr.status < 300) {
+            resolve(data);
+          } else {
+            reject(new Error(data.message || "Image upload failed."));
+          }
+        };
+
+        xhr.onerror = () => {
+          reject(new Error("Network error. Please try again."));
+        };
+
+        xhr.send(uploadData);
+      });
+
+      // Save Cloudinary URL in formData
+      setFormData((prev) => ({
+        ...prev,
+        image: result.imageUrl,
+      }));
+
+      setImageUploadError(null);
     } catch (error) {
-      console.error('Image upload error:', error);
-      setImageUploadError('Something went wrong during image upload.');
+      console.error("Cloudinary upload error:", error);
+      setImageUploadError(error.message || "Image upload failed.");
+    } finally {
       setImageUploadProgress(null);
     }
   };
@@ -181,12 +158,12 @@ export default function CreatePost() {
     e.preventDefault();
 
     if (imageUploadProgress !== null) {
-      setPublishError('Please wait until the image upload finishes.');
+      setPublishError("Please wait until the image upload finishes.");
       return;
     }
 
     if (file && !formData.image) {
-      setPublishError('Please upload the selected image before publishing.');
+      setPublishError("Please upload the selected image before publishing.");
       return;
     }
 
@@ -194,10 +171,10 @@ export default function CreatePost() {
       setPublishing(true);
       setPublishError(null);
 
-      const res = await fetch('/api/post/create', {
-        method: 'POST',
+      const res = await fetch("/api/post/create", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify(formData),
       });
@@ -205,14 +182,14 @@ export default function CreatePost() {
       const data = await res.json();
 
       if (!res.ok) {
-        setPublishError(data.message || 'Failed to publish post.');
+        setPublishError(data.message || "Failed to publish post.");
         return;
       }
 
       navigate(`/post/${data.slug}`);
     } catch (error) {
-      console.error('Publish error:', error);
-      setPublishError('Something went wrong while publishing.');
+      console.error("Publish error:", error);
+      setPublishError("Something went wrong while publishing.");
     } finally {
       setPublishing(false);
     }
@@ -221,7 +198,6 @@ export default function CreatePost() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950 px-4 py-8">
       <div className="max-w-3xl mx-auto">
-
         {/* Page heading */}
         <div className="text-center mb-8">
           <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 dark:text-white">
@@ -237,7 +213,6 @@ export default function CreatePost() {
           onSubmit={handleSubmit}
           className="flex flex-col gap-6 bg-white dark:bg-gray-900 p-5 sm:p-7 rounded-xl shadow-md"
         >
-
           {/* Title and category */}
           <div className="flex flex-col sm:flex-row gap-4">
             <TextInput
@@ -265,9 +240,7 @@ export default function CreatePost() {
 
           {/* Image upload section */}
           <div className="border-2 border-dashed border-teal-500 rounded-xl p-4 sm:p-5 bg-teal-50/50 dark:bg-gray-800">
-
             <div className="flex flex-col sm:flex-row gap-4 items-center">
-
               <div className="flex-1 w-full">
                 <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">
                   Choose post image
@@ -285,7 +258,6 @@ export default function CreatePost() {
               </div>
 
               <div className="flex items-center gap-4">
-
                 {/* Upload progress */}
                 {imageUploadProgress !== null && (
                   <div className="w-12 h-12">
@@ -294,15 +266,15 @@ export default function CreatePost() {
                       text={`${imageUploadProgress}%`}
                       styles={{
                         path: {
-                          stroke: '#14b8a6',
-                          strokeLinecap: 'round',
+                          stroke: "#14b8a6",
+                          strokeLinecap: "round",
                         },
                         trail: {
-                          stroke: '#d1d5db',
+                          stroke: "#d1d5db",
                         },
                         text: {
-                          fill: '#14b8a6',
-                          fontSize: '25px',
+                          fill: "#14b8a6",
+                          fontSize: "25px",
                         },
                       }}
                     />
@@ -316,21 +288,18 @@ export default function CreatePost() {
                   className="!bg-gradient-to-r !from-purple-500 !to-blue-500 !text-white hover:!from-blue-500 hover:!to-purple-600 transition-all duration-300 disabled:opacity-50"
                 >
                   {imageUploadProgress !== null
-                    ? 'Uploading...'
+                    ? "Uploading..."
                     : formData.image
-                      ? 'Upload Again'
-                      : 'Upload Image'}
+                      ? "Upload Again"
+                      : "Upload Image"}
                 </Button>
-
               </div>
             </div>
           </div>
 
           {/* Image upload error */}
           {imageUploadError && (
-            <Alert color="failure">
-              {imageUploadError}
-            </Alert>
+            <Alert color="failure">{imageUploadError}</Alert>
           )}
 
           {/* Image preview */}
@@ -375,16 +344,11 @@ export default function CreatePost() {
             disabled={publishing || imageUploadProgress !== null}
             className="w-full !bg-gradient-to-r !from-purple-500 !to-pink-500 !text-white hover:!from-pink-500 hover:!to-purple-600 transition-all duration-300"
           >
-            {publishing ? 'Publishing...' : 'Publish'}
+            {publishing ? "Publishing..." : "Publish"}
           </Button>
 
           {/* Publish error */}
-          {publishError && (
-            <Alert color="failure">
-              {publishError}
-            </Alert>
-          )}
-
+          {publishError && <Alert color="failure">{publishError}</Alert>}
         </form>
       </div>
     </div>

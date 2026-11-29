@@ -1,6 +1,6 @@
 import Post from "../models/post.model.js";
 import { errorHandler } from "../utils/error.js";
-
+import cloudinary from "../utils/cloudinary.js";
 export const create = async (req, res, next) => {
   if (!req.user.isAdmin) {
     return next(errorHandler(403, "You are not allowed to create a post"));
@@ -31,11 +31,7 @@ export const getposts = async (req, res, next) => {
     const startIndex = parseInt(req.query.startIndex) || 0;
     const limit = parseInt(req.query.limit) || 9;
     const sortDirection = req.query.order === "asc" ? 1 : -1;
-    console.log("Requested slug:", JSON.stringify(req.query.slug));
 
-    const allPosts = await Post.find({}, { title: 1, slug: 1 });
-
-    console.log("Slugs from database:", allPosts);
     const posts = await Post.find({
       ...(req.query.userId && { userId: req.query.userId }),
       ...(req.query.category && { category: req.query.category }),
@@ -107,6 +103,62 @@ export const updatepost = async (req, res, next) => {
     );
     res.status(200).json(updatedPost);
   } catch (error) {
+    next(error);
+  }
+};
+
+export const uploadImage = async (req, res, next) => {
+  try {
+    if (!req.user.isAdmin) {
+      return next(errorHandler(403, "You are not allowed to upload images"));
+    }
+
+    if (!req.file) {
+      return next(errorHandler(400, "Please select an image"));
+    }
+
+    console.log("Image received:", {
+      filename: req.file.originalname,
+      size: req.file.size,
+      mimetype: req.file.mimetype,
+    });
+
+    const result = await new Promise((resolve, reject) => {
+      const uploadStream = cloudinary.uploader.upload_stream(
+        {
+          folder: "blog-posts",
+          resource_type: "image",
+          timeout: 120000,
+        },
+        (error, result) => {
+          if (error) {
+            return reject(error);
+          }
+
+          resolve(result);
+        },
+      );
+
+      uploadStream.on("error", reject);
+
+      // Send the complete image buffer directly
+      uploadStream.end(req.file.buffer);
+    });
+
+    console.log("Cloudinary upload successful:", result.public_id);
+
+    res.status(200).json({
+      imageUrl: result.secure_url,
+      publicId: result.public_id,
+    });
+  } catch (error) {
+    console.error("CLOUDINARY ERROR DETAILS:", {
+      message: error.message,
+      name: error.name,
+      http_code: error.http_code,
+      stack: error.stack,
+      response: error.response,
+    });
     next(error);
   }
 };
