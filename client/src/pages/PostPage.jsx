@@ -1,14 +1,14 @@
 import { Button, Spinner } from "flowbite-react";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-
+import PostCard from "../components/PostCard";
 export default function PostPage() {
   const { postSlug } = useParams();
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [post, setPost] = useState(null);
-
+  const [recentPosts, setRecentPosts] = useState([]);
   useEffect(() => {
     const fetchPost = async () => {
       try {
@@ -39,6 +39,24 @@ export default function PostPage() {
 
     fetchPost();
   }, [postSlug]);
+
+  useEffect(() => {
+    const fetchRecentPosts = async () => {
+      try {
+        const res = await fetch("/api/post/getposts?limit=3");
+
+        const data = await res.json();
+
+        if (res.ok) {
+          setRecentPosts(data.posts || []);
+        }
+      } catch (error) {
+        console.log("Error fetching recent posts:", error.message);
+      }
+    };
+
+    fetchRecentPosts();
+  }, []);
 
   if (loading) {
     return (
@@ -82,7 +100,7 @@ export default function PostPage() {
         <div className="flex flex-wrap justify-center items-center gap-3 mt-6 mb-8 text-sm text-gray-600 dark:text-gray-400">
           <span>
             📅{" "}
-            {new Date(post.createdAt).toLocaleDateString("en-IN", {
+            {new Date(post.updatedAt).toLocaleDateString("en-IN", {
               day: "numeric",
               month: "long",
               year: "numeric",
@@ -115,6 +133,29 @@ export default function PostPage() {
           />
         </section>
       </article>
+
+      {/* Recent Articles */}
+      {recentPosts.length > 0 && (
+        <section className="mx-auto mt-12 mb-10 max-w-6xl px-4">
+          {/* Section Heading */}
+          <div className="mb-8 text-center">
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white sm:text-3xl">
+              Recent Articles
+            </h2>
+
+            <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+              Explore more articles from our blog.
+            </p>
+          </div>
+
+          {/* Recent Posts */}
+          <div className="flex flex-wrap justify-center gap-6">
+            {recentPosts.map((recentPost) => (
+              <PostCard key={recentPost._id} post={recentPost} />
+            ))}
+          </div>
+        </section>
+      )}
     </main>
   );
 }
