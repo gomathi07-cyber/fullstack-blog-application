@@ -268,4 +268,4 @@ Defined in `server/models/post.model.js`.
 | `slug` | String, required, unique; generated from title |
 | `createdAt`, `updatedAt` | Added by Mongoose timestamps |
 
-The creator relationship is represented by `userId`.
+
