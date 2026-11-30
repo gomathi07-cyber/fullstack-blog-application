@@ -6,6 +6,7 @@ import {
   FaLayerGroup,
   FaReact,
   FaNodeJs,
+  FaGithub,
   FaLock,
 } from "react-icons/fa";
 
@@ -77,6 +78,10 @@ export default function About() {
     {
       name: "Cloudinary",
       icon: <SiCloudinary className="text-blue-500" />,
+    },
+    {
+      icon: <FaGithub className="text-gray-800 dark:text-white" />,
+      name: "GitHub",
     },
   ];
 
@@ -160,11 +165,3 @@ export default function About() {
     </main>
   );
 }
-
-
-
-
-
-
-
-

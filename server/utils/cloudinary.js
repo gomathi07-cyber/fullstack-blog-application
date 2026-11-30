@@ -1,20 +1,10 @@
-
 import "dotenv/config";
-import cloudinary from "./utils/cloudinary.js";
+import { v2 as cloudinary } from "cloudinary";
 
-console.log("Cloudinary credentials present:", {
-  cloudName: !!process.env.CLOUDINARY_CLOUD_NAME,
-  apiKey: !!process.env.CLOUDINARY_API_KEY,
-  apiSecret: !!process.env.CLOUDINARY_API_SECRET,
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-try {
-  const result = await cloudinary.api.ping();
-  console.log("Cloudinary connection successful:", result);
-} catch (error) {
-  console.error("Cloudinary connection failed:", {
-    message: error.message,
-    http_code: error.http_code,
-    name: error.name,
-  });
-}
+export default cloudinary;

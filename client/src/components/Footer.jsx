@@ -1,4 +1,3 @@
-
 import {
   Footer,
   FooterTitle,
@@ -7,25 +6,18 @@ import {
   FooterDivider,
   FooterCopyright,
   FooterIcon,
-} from 'flowbite-react';
+} from "flowbite-react";
 
-import { Link } from 'react-router-dom';
+import { Link } from "react-router-dom";
 
-import {
-  BsFacebook,
-  BsInstagram,
-  BsTwitter,
-  BsGithub,
-} from 'react-icons/bs';
+import { BsFacebook, BsInstagram, BsTwitter, BsGithub } from "react-icons/bs";
 
 export default function FooterCom() {
   return (
     <Footer container className="rounded-none">
       <div className="w-full max-w-7xl mx-auto">
-
         <div className="w-full justify-between sm:flex md:grid md:grid-cols-1">
-
-          <div className="mt-5">
+          {/* <div className="mt-5">
             <Link
               to="/"
               className="self-center whitespace-nowrap text-lg sm:text-xl font-semibold dark:text-white"
@@ -35,16 +27,13 @@ export default function FooterCom() {
               </span>
             
             </Link>
-          </div>
+          </div> */}
 
           <div className="grid grid-cols-2 gap-8 mt-4 sm:grid-cols-3 sm:gap-6">
-
             <div>
               <FooterTitle title="About" />
               <FooterLinkGroup col>
-                <FooterLink href="#">
-                    BlogSpace
-                </FooterLink>
+                <FooterLink href="#">BlogSpace</FooterLink>
                 <Link to="/about">About Us</Link>
               </FooterLinkGroup>
             </div>
@@ -52,9 +41,7 @@ export default function FooterCom() {
             <div>
               <FooterTitle title="Follow us" />
               <FooterLinkGroup col>
-                <FooterLink href="https://github.com/">
-                  Github
-                </FooterLink>
+                <FooterLink href="https://github.com/gomathi07-cyber">Github</FooterLink>
                 <FooterLink href="#">Discord</FooterLink>
               </FooterLinkGroup>
             </div>
@@ -66,14 +53,12 @@ export default function FooterCom() {
                 <FooterLink href="#">Terms & Conditions</FooterLink>
               </FooterLinkGroup>
             </div>
-
           </div>
         </div>
 
         <FooterDivider />
 
         <div className="w-full sm:flex sm:items-center sm:justify-between">
-
           <FooterCopyright
             href="/"
             by="BlogSpace™"
@@ -84,9 +69,8 @@ export default function FooterCom() {
             <FooterIcon href="#" icon={BsFacebook} />
             <FooterIcon href="#" icon={BsInstagram} />
             <FooterIcon href="#" icon={BsTwitter} />
-            <FooterIcon href="https://github.com/" icon={BsGithub} />
+            <FooterIcon href="https://github.com/gomathi07-cyber" icon={BsGithub} />
           </div>
-
         </div>
       </div>
     </Footer>
