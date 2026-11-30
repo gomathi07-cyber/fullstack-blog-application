@@ -99,8 +99,8 @@ export default function PostPage() {
         {/* Published Date and Author */}
         <div className="flex flex-wrap justify-center items-center gap-3 mt-6 mb-8 text-sm text-gray-600 dark:text-gray-400">
           <span>
-            📅{" "}
-            {new Date(post.updatedAt).toLocaleDateString("en-IN", {
+            📅{"Published: "}
+            {new Date(post.createdAt).toLocaleDateString("en-IN", {
               day: "numeric",
               month: "long",
               year: "numeric",
@@ -109,8 +109,13 @@ export default function PostPage() {
 
           <span className="text-gray-400 dark:text-gray-600">•</span>
 
-          <span className="font-semibold text-purple-700 dark:text-purple-400">
-            ✍️ {post.username || "Author"}
+          <span>
+            📅{"Updated: "}
+            {new Date(post.updatedAt).toLocaleDateString("en-IN", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            })}
           </span>
         </div>
 

@@ -19,19 +19,19 @@ const App = () => {
       <ScrollToTop />
       <Header />
       <Routes>
-        <Route path="/" element={<Home />} />
         <Route path="/signin" element={<SignIn />} />
         <Route path="/signup" element={<SignUp />} />
         <Route element={<PrivateRoute />}>
+          <Route path="/" element={<Home />} />
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/post/:postSlug" element={<PostPage />} />
+          <Route path="/search" element={<Search />} />
+          <Route path="/about" element={<About />} />
         </Route>
         <Route element={<OnlyAdminPrivateRoute />}>
           <Route path="/create-post" element={<CreatePost />} />
           <Route path="/update-post/:postId" element={<UpdatePost />} />
         </Route>
-        <Route path="/post/:postSlug" element={<PostPage />} />
-        <Route path="/search" element={<Search />} />
-        <Route path="/about" element={<About />} />
       </Routes>
       <Footer />
     </BrowserRouter>
