@@ -28,7 +28,7 @@ export default function About() {
     },
     {
       icon: <FaSearch />,
-      title: "Discover Content",
+      title: "Search Content",
       description:
         "Explore articles using search, categories, and sorting options.",
     },

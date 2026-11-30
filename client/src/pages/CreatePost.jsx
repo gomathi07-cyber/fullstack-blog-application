@@ -235,6 +235,10 @@ export default function CreatePost() {
               <option value="javascript">JavaScript</option>
               <option value="reactjs">React.js</option>
               <option value="nextjs">Next.js</option>
+              <option value="tailwindcss">Tailwind CSS</option>
+              <option value="redux">Redux</option>
+              <option value="clerk">Clerk</option>
+              <option value="typescript">TypeScript</option>
             </Select>
           </div>
 
